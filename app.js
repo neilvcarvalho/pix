@@ -123,3 +123,5 @@ document.querySelector("#copy-link").addEventListener("click", (event) => {
 
 fillFromQueryString();
 update();
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
