@@ -16,10 +16,10 @@
     <main>
       <header>
         <h1>Gerador de Pix</h1>
-        <p>Informe a chave, o nome e o valor para gerar o código copia e cola e o QR code.</p>
+        <p class="edit-only">Informe a chave, o nome e o valor para gerar o código copia e cola e o QR code.</p>
       </header>
 
-      <form id="pix-form" class="card" novalidate>
+      <form id="pix-form" class="card edit-only" novalidate>
         <div class="field">
           <label for="chave">Chave Pix</label>
           <input id="chave" name="chave" type="text" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="CPF, CNPJ, telefone, e-mail ou chave aleatória" aria-describedby="chave-hint">
@@ -53,12 +53,14 @@
 
         <div class="actions">
           <button id="copy-code" type="button" class="primary">Copiar código</button>
-          <button id="copy-link" type="button">Copiar link</button>
+          <button id="copy-link" type="button" class="edit-only">Copiar link</button>
         </div>
         <p id="status" class="visually-hidden" role="status"></p>
       </section>
 
-      <section id="history" class="card" aria-labelledby="history-title" hidden>
+      <button id="edit" type="button" class="view-only quiet">Editar dados</button>
+
+      <section id="history" class="card edit-only" aria-labelledby="history-title" hidden>
         <h2 id="history-title">Histórico</h2>
         <ul id="history-list"></ul>
       </section>

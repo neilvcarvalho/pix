@@ -91,7 +91,9 @@ footer p {
   border-radius: var(--radius);
 }
 
-.card[hidden] {
+.card[hidden],
+[data-mode="view"] .edit-only,
+body:not([data-mode="view"]) .view-only {
   display: none;
 }
 
@@ -189,6 +191,18 @@ button.primary {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-text);
+}
+
+[data-mode="view"] .actions {
+  grid-template-columns: 1fr;
+}
+
+button.quiet {
+  justify-self: center;
+  border-color: transparent;
+  color: var(--muted);
+  font-weight: 400;
+  text-decoration: underline;
 }
 
 button:active {

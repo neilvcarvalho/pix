@@ -119,8 +119,13 @@ function renderHistory(entries) {
   );
 }
 
+function isViewMode() {
+  return document.body.dataset.mode === "view";
+}
+
+// Someone who only opened a link did not generate the Pix, so it is not remembered.
 function rememberCurrent() {
-  if (current) renderHistory(addToHistory(storage, current));
+  if (current && !isViewMode()) renderHistory(addToHistory(storage, current));
 }
 
 function fillForm(entry) {
@@ -161,9 +166,9 @@ async function copy(text, button) {
 
 function fillFromQueryString() {
   const params = new URLSearchParams(location.search);
-  for (const input of fields) {
-    if (params.has(input.name)) input.value = params.get(input.name);
-  }
+  const prefilled = fields.filter((input) => params.has(input.name));
+  for (const input of prefilled) input.value = params.get(input.name);
+  return prefilled.length > 0;
 }
 
 form.addEventListener("input", update);
@@ -183,8 +188,16 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden") rememberCurrent();
 });
 
-fillFromQueryString();
+document.querySelector("#edit").addEventListener("click", () => {
+  delete document.body.dataset.mode;
+  keyInput.focus();
+});
+
+const isPrefilled = fillFromQueryString();
 update();
 renderHistory(loadHistory(storage));
+
+// A complete link is opened by the payer, who needs the result and not the form.
+if (isPrefilled && current) document.body.dataset.mode = "view";
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
