@@ -8,15 +8,20 @@
 https://neil.pro/pix/?chave=<key>&nome=<name>&valor=<amount>
 ```
 
-Always use `https`. Percent-encode every value. The parameter names are in Portuguese and there are no others.
+Always use `https`. Percent-encode every value. The parameter names are in Portuguese and there are no others than the ones below.
 
 | Parameter | Required | Meaning |
 | --- | --- | --- |
 | `chave` | yes | The recipient's Pix key |
 | `nome` | yes | The recipient's name |
 | `valor` | no | The amount in Brazilian reais |
+| `descricao` | no | A short text for the payer |
+| `identificador` | no | A reference for the recipient to recognize the payment |
+| `cidade` | no | The recipient's city |
 
 A link with a valid `chave` and `nome` opens directly on the QR code and the copy and paste code. A link with missing or invalid values opens on the form instead, with the error shown.
+
+Most links only need `chave`, `nome` and `valor`. Add the other parameters only when the user asks for them.
 
 ## chave
 
@@ -42,6 +47,20 @@ A positive number with at most two decimal places and no thousands separator: `2
 
 Omit `valor` to let the payer choose the amount.
 
+## descricao
+
+A free text shown to the payer by most banking apps, such as `Aluguel de marco`. Accents are removed.
+
+The description and the key share a limit, so the description can have up to `73 - (length of the key)` characters. The key length is counted as it is stored: a phone number counts 14 characters (`+5511987654321`), a CPF 11, a CNPJ 14 and a random key 36. A longer description is cut.
+
+## identificador
+
+Up to 25 letters and digits, with no spaces, accents or punctuation, such as `Pedido123`. Banks report it back to the recipient with the payment, which lets them match it to what it was for. An invalid identifier makes the link open on the form with an error.
+
+## cidade
+
+The recipient's city, up to 15 characters. Accents are removed. The Pix format requires a city but banks do not use it for the payment, so omit it unless the user asks. It defaults to `BRASILIA`.
+
 ## Examples
 
 A fixed amount of R$ 25,90 to an e-mail key:
@@ -56,10 +75,16 @@ A phone key with the amount left to the payer:
 https://neil.pro/pix/?chave=5511987654321&nome=Maria%20Souza
 ```
 
+A fixed amount with a description and an identifier:
+
+```
+https://neil.pro/pix/?chave=fulano%40example.com&nome=Fulano%20de%20Tal&valor=1500&descricao=Aluguel%20de%20marco&identificador=Aluguel202603
+```
+
 ## Things to know
 
 - Ask the user for the key, the name and the amount. Never guess or invent a Pix key.
 - The app does not check whether the key exists. A mistyped key of a valid shape still produces a code, and the payer's bank is what rejects it or shows a different recipient. Repeat the key back to the user before sharing the link.
 - The page is rendered in the browser, so fetching the link returns no Pix code. To check a link, apply the rules above to its values.
 - The link exposes the Pix key to anyone who has it. Share it only with the intended payer.
-- The app only produces static codes. It has no parameters for a description, a transaction identifier or a city.
+- The app only produces static codes. It cannot set a due date, interest, a discount or the payer's identity.
