@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildPixCode, crc16, detectKey, parseAmount, sanitizeName } from "../pix.js";
+import {
+  buildPixCode,
+  crc16,
+  detectKey,
+  maxDescriptionLength,
+  parseAmount,
+  parseTxid,
+  sanitizeName,
+} from "../pix.js";
 
 test("crc16 matches the CCITT-FALSE check value", () => {
   assert.equal(crc16("123456789"), "29B1");
@@ -29,6 +37,40 @@ test("buildPixCode ends with the checksum of everything before it", () => {
   const code = buildPixCode({ key: "a@b.co", name: "José da Silva", amount: "1.00" });
 
   assert.equal(code.slice(-4), crc16(code.slice(0, -4)));
+});
+
+test("buildPixCode includes the description next to the key", () => {
+  const code = buildPixCode({ key: "a@b.co", name: "Maria", description: "Aluguel de março" });
+
+  assert.match(code, /26480014br\.gov\.bcb\.pix0106a@b\.co0216Aluguel de marco5204/);
+});
+
+test("buildPixCode cuts the description to fit the account field", () => {
+  const key = "123e4567-e12b-12d1-a456-426655440000";
+  const code = buildPixCode({ key, name: "Maria", description: "x".repeat(80) });
+
+  assert.equal(maxDescriptionLength(key), 37);
+  assert.match(code, new RegExp(`^00020126990014br\\.gov\\.bcb\\.pix0136${key}0237x{37}5204`));
+});
+
+test("buildPixCode uses the given identifier and city", () => {
+  const code = buildPixCode({ key: "a@b.co", name: "Maria", txid: "Pedido123", city: "São Paulo" });
+
+  assert.match(code, /6009Sao Paulo62130509Pedido1236304/);
+});
+
+test("buildPixCode falls back to the default city when it is blank", () => {
+  const code = buildPixCode({ key: "a@b.co", name: "Maria", city: "  " });
+
+  assert.match(code, /6008BRASILIA6207/);
+});
+
+test("parseTxid accepts up to 25 letters and digits", () => {
+  assert.equal(parseTxid(""), "");
+  assert.equal(parseTxid(" Pedido123 "), "Pedido123");
+  assert.equal(parseTxid("a".repeat(25)), "a".repeat(25));
+  assert.equal(parseTxid("a".repeat(26)), null);
+  assert.equal(parseTxid("pedido-123"), null);
 });
 
 test("detectKey recognizes each key type", () => {

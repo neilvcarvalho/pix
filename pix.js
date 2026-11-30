@@ -3,6 +3,8 @@ const DEFAULT_CITY = "BRASILIA";
 const MAX_NAME_LENGTH = 25;
 const MAX_CITY_LENGTH = 15;
 const MAX_AMOUNT_LENGTH = 13;
+const MAX_ACCOUNT_LENGTH = 99;
+const NO_TXID = "***";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -71,6 +73,24 @@ export function sanitizeName(name) {
   return sanitizeText(name, MAX_NAME_LENGTH);
 }
 
+// The key and the description share the space of the account field.
+export function maxDescriptionLength(key) {
+  const used = field("00", GUI).length + field("01", key).length;
+  const descriptionHeader = 4;
+  return Math.max(0, MAX_ACCOUNT_LENGTH - used - descriptionHeader);
+}
+
+export function sanitizeDescription(description, key) {
+  return sanitizeText(description, maxDescriptionLength(key));
+}
+
+// Returns "" for no identifier, the identifier, or null when it is invalid.
+export function parseTxid(input) {
+  const raw = input.trim();
+  if (raw === "") return "";
+  return /^[a-zA-Z0-9]{1,25}$/.test(raw) ? raw : null;
+}
+
 export function crc16(text) {
   let crc = 0xffff;
   for (let i = 0; i < text.length; i++) {
@@ -87,18 +107,20 @@ function field(id, value) {
   return `${id}${String(value.length).padStart(2, "0")}${value}`;
 }
 
-// Expects a key from detectKey and an amount from parseAmount.
-export function buildPixCode({ key, name, amount = "", city = DEFAULT_CITY }) {
+// Expects a key from detectKey, an amount from parseAmount and a txid from parseTxid.
+export function buildPixCode({ key, name, amount = "", description = "", txid = "", city = "" }) {
+  const info = sanitizeDescription(description, key);
+
   const payload = [
     field("00", "01"),
-    field("26", field("00", GUI) + field("01", key)),
+    field("26", field("00", GUI) + field("01", key) + (info && field("02", info))),
     field("52", "0000"),
     field("53", "986"),
     amount && field("54", amount),
     field("58", "BR"),
     field("59", sanitizeName(name)),
-    field("60", sanitizeText(city, MAX_CITY_LENGTH)),
-    field("62", field("05", "***")),
+    field("60", sanitizeText(city, MAX_CITY_LENGTH) || DEFAULT_CITY),
+    field("62", field("05", txid || NO_TXID)),
     "6304",
   ].join("");
 
