@@ -1,4 +1,12 @@
-import { buildPixCode, detectKey, parseAmount, sanitizeName } from "./pix.js";
+import {
+  buildPixCode,
+  detectKey,
+  maxDescriptionLength,
+  parseAmount,
+  parseTxid,
+  sanitizeDescription,
+  sanitizeName,
+} from "./pix.js";
 import { addToHistory, loadHistory, removeFromHistory } from "./history.js";
 import { encodeQr } from "./qr.js";
 
@@ -10,12 +18,14 @@ const KEY_TYPE_LABELS = {
   random: "Chave aleatória",
 };
 const AMOUNT_HINT = "Opcional. Sem valor, quem paga decide quanto enviar.";
+const TXID_HINT = "Opcional. Até 25 letras e números, para você reconhecer o pagamento.";
 const QUIET_ZONE = 4;
 const FEEDBACK_DURATION = 2000;
 
 const form = document.querySelector("#pix-form");
-const fields = [form.elements.chave, form.elements.nome, form.elements.valor];
-const [keyInput, nameInput, amountInput] = fields;
+const fields = ["chave", "nome", "valor", "descricao", "identificador", "cidade"].map((name) => form.elements[name]);
+const [keyInput, nameInput, amountInput, descriptionInput, txidInput, cityInput] = fields;
+const moreOptions = document.querySelector("#more-options");
 const result = document.querySelector("#result");
 const codeOutput = document.querySelector("#code");
 const qr = document.querySelector("#qr");
@@ -55,6 +65,7 @@ function update() {
   const key = detectKey(keyInput.value);
   const name = sanitizeName(nameInput.value);
   const amount = parseAmount(amountInput.value);
+  const txid = parseTxid(txidInput.value);
 
   if (key) {
     showHint(keyInput, `${KEY_TYPE_LABELS[key.type]}: ${key.value}`);
@@ -69,11 +80,35 @@ function update() {
     showHint(amountInput, AMOUNT_HINT);
   }
 
-  const isComplete = key && name && amount !== null;
-  current = isComplete
-    ? { key: key.value, name: nameInput.value.trim(), amount, code: buildPixCode({ key: key.value, name, amount }) }
-    : null;
+  if (txid === null) {
+    showHint(txidInput, "Use só letras e números, sem espaços.", true);
+  } else {
+    showHint(txidInput, TXID_HINT);
+  }
+
+  if (key) {
+    const limit = maxDescriptionLength(key.value);
+    descriptionInput.maxLength = limit;
+    showHint(descriptionInput, `Opcional. Até ${limit} caracteres com esta chave, sem acentos.`);
+  } else {
+    showHint(descriptionInput, "Opcional. Um texto para quem paga.");
+  }
+
+  const isComplete = key && name && amount !== null && txid !== null;
+  current = isComplete ? buildCurrent({ key: key.value, amount, txid }) : null;
   renderResult();
+}
+
+function buildCurrent({ key, amount, txid }) {
+  const pix = {
+    key,
+    name: nameInput.value.trim(),
+    amount,
+    description: sanitizeDescription(descriptionInput.value, key),
+    txid,
+    city: cityInput.value.trim(),
+  };
+  return { ...pix, code: buildPixCode(pix) };
 }
 
 function formatAmount(amount) {
@@ -88,6 +123,10 @@ function renderResult() {
   renderQr(current.code);
   document.querySelector("#result-name").textContent = sanitizeName(current.name);
   document.querySelector("#result-amount").textContent = formatAmount(current.amount);
+
+  const description = document.querySelector("#result-description");
+  description.textContent = current.description;
+  description.hidden = !current.description;
 }
 
 // Reading the property throws when the browser blocks site data.
@@ -107,7 +146,9 @@ function renderHistory(entries) {
       const amount = formatAmount(entry.amount);
 
       item.querySelector(".history-name").textContent = entry.name;
-      item.querySelector(".history-detail").textContent = `${amount} · ${entry.key}`;
+      item.querySelector(".history-detail").textContent = [amount, entry.description, entry.key]
+        .filter(Boolean)
+        .join(" · ");
       item.querySelector(".history-use").addEventListener("click", () => fillForm(entry));
       item.querySelector(".history-remove").addEventListener("click", () => {
         renderHistory(removeFromHistory(storage, entry.code));
@@ -132,15 +173,27 @@ function fillForm(entry) {
   keyInput.value = entry.key;
   nameInput.value = entry.name;
   amountInput.value = entry.amount.replace(".", ",");
+  descriptionInput.value = entry.description ?? "";
+  txidInput.value = entry.txid ?? "";
+  cityInput.value = entry.city || cityInput.defaultValue;
+  revealFilledOptions();
   update();
   result.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+// Hidden values that differ from the default would otherwise change the code unnoticed.
+function revealFilledOptions() {
+  const hasFilledOption = [descriptionInput, txidInput, cityInput].some(
+    (input) => input.value.trim() !== input.defaultValue,
+  );
+  if (hasFilledOption) moreOptions.open = true;
 }
 
 function shareLink() {
   const url = new URL(location.pathname, location.origin);
   for (const input of fields) {
     const value = input.value.trim();
-    if (value) url.searchParams.set(input.name, value);
+    if (value && value !== input.defaultValue) url.searchParams.set(input.name, value);
   }
   return url.href;
 }
@@ -194,6 +247,7 @@ document.querySelector("#edit").addEventListener("click", () => {
 });
 
 const isPrefilled = fillFromQueryString();
+revealFilledOptions();
 update();
 renderHistory(loadHistory(storage));
 

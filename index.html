@@ -37,11 +37,35 @@
           <input id="valor" name="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="valor-hint">
           <p id="valor-hint" class="hint"></p>
         </div>
+
+        <details id="more-options">
+          <summary>Mais opções</summary>
+          <div class="options">
+            <div class="field">
+              <label for="descricao">Descrição</label>
+              <input id="descricao" name="descricao" type="text" autocomplete="off" aria-describedby="descricao-hint">
+              <p id="descricao-hint" class="hint"></p>
+            </div>
+
+            <div class="field">
+              <label for="identificador">Identificador</label>
+              <input id="identificador" name="identificador" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="25" aria-describedby="identificador-hint">
+              <p id="identificador-hint" class="hint"></p>
+            </div>
+
+            <div class="field">
+              <label for="cidade">Cidade do recebedor</label>
+              <input id="cidade" name="cidade" type="text" autocomplete="off" maxlength="15" value="BRASILIA" aria-describedby="cidade-hint">
+              <p id="cidade-hint" class="hint">Exigida pelo padrão do Pix, mas não usada no pagamento.</p>
+            </div>
+          </div>
+        </details>
       </form>
 
       <section id="result" class="card" aria-labelledby="result-title" hidden>
         <h2 id="result-title">Pix para <span id="result-name"></span></h2>
         <p id="result-amount" class="amount"></p>
+        <p id="result-description" class="amount"></p>
 
         <svg id="qr" role="img" aria-label="QR code do Pix" shape-rendering="crispEdges">
           <rect width="100%" height="100%" fill="#fff" />
@@ -49,7 +73,7 @@
         </svg>
 
         <label for="code">Pix copia e cola</label>
-        <textarea id="code" rows="4" readonly spellcheck="false"></textarea>
+        <textarea id="code" rows="6" readonly spellcheck="false"></textarea>
 
         <div class="actions">
           <button id="copy-code" type="button" class="primary">Copiar código</button>
