@@ -1,4 +1,5 @@
 import { buildPixCode, detectKey, parseAmount, sanitizeName } from "./pix.js";
+import { addToHistory, loadHistory, removeFromHistory } from "./history.js";
 import { encodeQr } from "./qr.js";
 
 const KEY_TYPE_LABELS = {
@@ -19,6 +20,10 @@ const result = document.querySelector("#result");
 const codeOutput = document.querySelector("#code");
 const qr = document.querySelector("#qr");
 const status = document.querySelector("#status");
+const historySection = document.querySelector("#history");
+const historyList = document.querySelector("#history-list");
+const historyItem = document.querySelector("#history-item");
+const storage = openStorage();
 const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
 // The Pix on screen, or null while the form is incomplete.
@@ -85,6 +90,47 @@ function renderResult() {
   document.querySelector("#result-amount").textContent = formatAmount(current.amount);
 }
 
+// Reading the property throws when the browser blocks site data.
+function openStorage() {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+function renderHistory(entries) {
+  historySection.hidden = entries.length === 0;
+  historyList.replaceChildren(
+    ...entries.map((entry) => {
+      const item = historyItem.content.cloneNode(true);
+      const amount = formatAmount(entry.amount);
+
+      item.querySelector(".history-name").textContent = entry.name;
+      item.querySelector(".history-detail").textContent = `${amount} · ${entry.key}`;
+      item.querySelector(".history-use").addEventListener("click", () => fillForm(entry));
+      item.querySelector(".history-remove").addEventListener("click", () => {
+        renderHistory(removeFromHistory(storage, entry.code));
+      });
+      item.querySelector(".history-remove").setAttribute("aria-label", `Apagar ${entry.name}, ${amount}`);
+
+      return item;
+    }),
+  );
+}
+
+function rememberCurrent() {
+  if (current) renderHistory(addToHistory(storage, current));
+}
+
+function fillForm(entry) {
+  keyInput.value = entry.key;
+  nameInput.value = entry.name;
+  amountInput.value = entry.amount.replace(".", ",");
+  update();
+  result.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
 function shareLink() {
   const url = new URL(location.pathname, location.origin);
   for (const input of fields) {
@@ -125,12 +171,20 @@ form.addEventListener("submit", (event) => event.preventDefault());
 codeOutput.addEventListener("focus", () => codeOutput.select());
 document.querySelector("#copy-code").addEventListener("click", (event) => {
   copy(current.code, event.currentTarget);
+  rememberCurrent();
 });
 document.querySelector("#copy-link").addEventListener("click", (event) => {
   copy(shareLink(), event.currentTarget);
+  rememberCurrent();
+});
+
+// Covers a Pix that was only shown as a QR code, never copied.
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") rememberCurrent();
 });
 
 fillFromQueryString();
 update();
+renderHistory(loadHistory(storage));
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");

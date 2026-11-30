@@ -4,6 +4,7 @@ const ASSETS = [
   "styles.css",
   "app.js",
   "pix.js",
+  "history.js",
   "qr.js",
   "manifest.webmanifest",
   "icons/icon.svg",

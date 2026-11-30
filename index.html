@@ -58,9 +58,24 @@
         <p id="status" class="visually-hidden" role="status"></p>
       </section>
 
+      <section id="history" class="card" aria-labelledby="history-title" hidden>
+        <h2 id="history-title">Histórico</h2>
+        <ul id="history-list"></ul>
+      </section>
+
       <footer>
-        <p>Tudo é gerado no seu aparelho. Nenhum dado é enviado para a internet.</p>
+        <p>Tudo é gerado e salvo no seu aparelho. Nenhum dado é enviado para a internet.</p>
       </footer>
     </main>
+
+    <template id="history-item">
+      <li>
+        <button type="button" class="history-use">
+          <span class="history-name"></span>
+          <span class="history-detail"></span>
+        </button>
+        <button type="button" class="history-remove">Apagar</button>
+      </li>
+    </template>
   </body>
 </html>
