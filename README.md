@@ -1,49 +1,49 @@
 # Gerador de Pix
 
-A static web app that generates a Pix "copia e cola" code and its QR code from a key, a recipient name and an optional amount.
+Um app web estático que gera um código Pix copia e cola e o QR code correspondente a partir de uma chave, do nome do recebedor e de um valor opcional.
 
-It is available at https://neil.pro/pix/.
+Está disponível em https://neil.pro/pix/.
 
-## Features
+## Recursos
 
-- Accepts CPF, CNPJ, phone, e-mail and random keys, detecting the type from what is typed.
-- Optional amount, description, transaction identifier and city.
-- Links with the values prefilled, which open directly on the QR code and the code to copy.
-- A history of generated codes, kept on the device, to repeat common transfers.
-- Installable as a PWA and usable offline.
+- Aceita chaves do tipo CPF, CNPJ, telefone, e-mail e aleatória, detectando o tipo pelo que é digitado.
+- Valor, descrição, identificador da transação e cidade opcionais.
+- Links com os valores preenchidos, que abrem direto no QR code e no código para copiar.
+- Histórico dos códigos gerados, guardado no aparelho, para repetir transferências comuns.
+- Instalável como PWA e utilizável offline.
 
-Everything is generated in the browser. No data is sent to a server.
+Tudo é gerado no navegador. Nenhum dado é enviado a um servidor.
 
-The app produces static Pix codes only. Due dates, interest, discounts and single-use charges require a dynamic Pix, which depends on a bank API.
+O app gera apenas códigos de Pix estático. Vencimento, juros, desconto e cobrança de uso único exigem o Pix dinâmico, que depende da API de um banco.
 
 ## Links
 
-A link fills the form through the query string:
+Um link preenche o formulário pela query string:
 
 ```
 https://neil.pro/pix/?chave=fulano%40example.com&nome=Fulano%20de%20Tal&valor=25.90
 ```
 
-| Parameter | Required | Meaning |
+| Parâmetro | Obrigatório | Significado |
 | --- | --- | --- |
-| `chave` | yes | The recipient's Pix key |
-| `nome` | yes | The recipient's name, up to 25 characters |
-| `valor` | no | The amount in reais, such as `25.90` or `25,90` |
-| `descricao` | no | A short text for the payer |
-| `identificador` | no | Up to 25 letters and digits, to recognize the payment |
-| `cidade` | no | The recipient's city, `BRASILIA` by default |
+| `chave` | sim | A chave Pix do recebedor |
+| `nome` | sim | O nome do recebedor, com até 25 caracteres |
+| `valor` | não | O valor em reais, como `25.90` ou `25,90` |
+| `descricao` | não | Um texto curto para quem paga |
+| `identificador` | não | Até 25 letras e números, para reconhecer o pagamento |
+| `cidade` | não | A cidade do recebedor, `SAO PAULO` por padrão |
 
-When the values form a valid Pix, the link opens showing only the QR code and the code, with the form behind an "Editar dados" button. Otherwise it opens on the form with the error shown.
+Quando os valores formam um Pix válido, o link abre mostrando apenas o QR code e o código, com o formulário atrás do botão "Editar dados". Caso contrário, ele abre no formulário, com o erro visível.
 
-The link exposes the Pix key to anyone who has it.
+O link expõe a chave Pix a qualquer pessoa que o receba.
 
-[llms.txt](llms.txt) has the complete rules for each value. It is written for AI agents that need to build these links.
+O [llms.txt](llms.txt) tem as regras completas de cada valor. Ele é escrito em inglês, para agentes de IA que precisam montar esses links.
 
-## Development
+## Desenvolvimento
 
-There is no build step and there are no dependencies. The browser loads the files in the repository root as they are.
+Não há etapa de build nem dependências. O navegador carrega os arquivos da raiz do repositório como estão.
 
-Requirements: Node.js for the tests (they use the built-in test runner and were run on Node.js 24), and Python 3 for the local server (any static file server works).
+Requisitos: Node.js para os testes (eles usam o executor de testes nativo e foram rodados no Node.js 24) e Python 3 para o servidor local (qualquer servidor de arquivos estáticos funciona).
 
 ```bash
 npm test
@@ -53,20 +53,20 @@ npm test
 npm start
 ```
 
-`npm start` serves the app on http://localhost:8000.
+O `npm start` serve o app em http://localhost:8000.
 
-The service worker answers from its cache and refreshes it in the background, so an edit shows up on the second reload.
+O service worker responde a partir do cache e o atualiza em segundo plano, então uma alteração aparece no segundo recarregamento.
 
-## Code
+## Código
 
-| File | Purpose |
+| Arquivo | Função |
 | --- | --- |
-| `pix.js` | Normalizes the input and builds the Pix payload with its checksum |
-| `qr.js` | QR code encoder |
-| `history.js` | History storage |
-| `app.js` | Connects the page to the modules above |
-| `sw.js` | Service worker for offline use |
+| `pix.js` | Normaliza a entrada e monta o payload do Pix com o checksum |
+| `qr.js` | Codificador de QR code |
+| `history.js` | Armazenamento do histórico |
+| `app.js` | Conecta a página aos módulos acima |
+| `sw.js` | Service worker para uso offline |
 
-## Deployment
+## Publicação
 
-GitHub Pages publishes the root of the `main` branch. All paths are relative, so the app works from any directory of any static host.
+O GitHub Pages publica a raiz da branch `main`. Todos os caminhos são relativos, então o app funciona a partir de qualquer diretório de qualquer hospedagem estática.

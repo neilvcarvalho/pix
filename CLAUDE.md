@@ -8,7 +8,7 @@ A static PWA that turns a Pix key, a recipient name and optional values into a s
 
 There is no build step, no bundler, no linter and no dependencies. The browser loads the ES modules in the repository root as they are. Keep it that way: do not add a package, a CDN script or a compile step without being asked.
 
-Code, comments and commits are in English. The interface text and the query string parameter names are in Portuguese.
+Code, comments and commits are in English. The interface text, the query string parameter names and the README are in Portuguese.
 
 ## Commands
 
