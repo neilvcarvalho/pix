@@ -21,6 +21,9 @@ const qr = document.querySelector("#qr");
 const status = document.querySelector("#status");
 const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
+// The Pix on screen, or null while the form is incomplete.
+let current = null;
+
 function showHint(input, message, isError = false) {
   const hint = document.getElementById(`${input.id}-hint`);
   hint.textContent = message;
@@ -61,19 +64,25 @@ function update() {
     showHint(amountInput, AMOUNT_HINT);
   }
 
-  if (!key || !name || amount === null) {
-    result.hidden = true;
-    return;
-  }
+  const isComplete = key && name && amount !== null;
+  current = isComplete
+    ? { key: key.value, name: nameInput.value.trim(), amount, code: buildPixCode({ key: key.value, name, amount }) }
+    : null;
+  renderResult();
+}
 
-  const code = buildPixCode({ key: key.value, name, amount });
-  codeOutput.value = code;
-  renderQr(code);
-  document.querySelector("#result-name").textContent = name;
-  document.querySelector("#result-amount").textContent = amount
-    ? currency.format(Number(amount))
-    : "Valor definido por quem paga";
-  result.hidden = false;
+function formatAmount(amount) {
+  return amount ? currency.format(Number(amount)) : "Valor definido por quem paga";
+}
+
+function renderResult() {
+  result.hidden = !current;
+  if (!current) return;
+
+  codeOutput.value = current.code;
+  renderQr(current.code);
+  document.querySelector("#result-name").textContent = sanitizeName(current.name);
+  document.querySelector("#result-amount").textContent = formatAmount(current.amount);
 }
 
 function shareLink() {
@@ -115,7 +124,7 @@ form.addEventListener("input", update);
 form.addEventListener("submit", (event) => event.preventDefault());
 codeOutput.addEventListener("focus", () => codeOutput.select());
 document.querySelector("#copy-code").addEventListener("click", (event) => {
-  copy(codeOutput.value, event.currentTarget);
+  copy(current.code, event.currentTarget);
 });
 document.querySelector("#copy-link").addEventListener("click", (event) => {
   copy(shareLink(), event.currentTarget);
