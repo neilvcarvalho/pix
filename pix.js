@@ -1,5 +1,5 @@
 const GUI = "br.gov.bcb.pix";
-const DEFAULT_CITY = "BRASILIA";
+const DEFAULT_CITY = "SAO PAULO";
 const MAX_NAME_LENGTH = 25;
 const MAX_CITY_LENGTH = 15;
 const MAX_AMOUNT_LENGTH = 13;

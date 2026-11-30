@@ -59,7 +59,7 @@ Up to 25 letters and digits, with no spaces, accents or punctuation, such as `Pe
 
 ## cidade
 
-The recipient's city, up to 15 characters. Accents are removed. The Pix format requires a city but banks do not use it for the payment, so omit it unless the user asks. It defaults to `BRASILIA`.
+The recipient's city, up to 15 characters. Accents are removed. The Pix format requires a city but banks do not use it for the payment, so omit it unless the user asks. It defaults to `SAO PAULO`.
 
 ## Examples
 

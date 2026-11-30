@@ -18,6 +18,7 @@ test("buildPixCode reproduces the Central Bank manual example", () => {
   const code = buildPixCode({
     key: "123e4567-e12b-12d1-a456-426655440000",
     name: "Fulano de Tal",
+    city: "BRASILIA",
   });
 
   assert.equal(
@@ -62,7 +63,7 @@ test("buildPixCode uses the given identifier and city", () => {
 test("buildPixCode falls back to the default city when it is blank", () => {
   const code = buildPixCode({ key: "a@b.co", name: "Maria", city: "  " });
 
-  assert.match(code, /6008BRASILIA6207/);
+  assert.match(code, /6009SAO PAULO6207/);
 });
 
 test("parseTxid accepts up to 25 letters and digits", () => {
