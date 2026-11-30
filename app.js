@@ -145,7 +145,7 @@ async function copy(text, button) {
   try {
     await navigator.clipboard.writeText(text);
   } catch {
-    message = "Não foi possível copiar";
+    message = "Erro ao copiar";
   }
 
   const label = button.dataset.label ?? button.textContent;
